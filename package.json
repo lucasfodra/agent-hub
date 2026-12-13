@@ -1,0 +1,17 @@
+{
+  "name": "agent-hub",
+  "version": "0.1.0",
+  "license": "MIT",
+  "type": "module",
+  "description": "Local multi-agent orchestrator for coding CLIs (Codex, Claude Code, Antigravity, DeepSeek) with git worktree isolation, MCP delegation, PR review workflows, and budget controls",
+  "engines": {
+    "node": ">=22.6"
+  },
+  "scripts": {
+    "hub": "node apps/hubd/src/server.ts",
+    "agents": "node apps/cli/src/main.ts agents",
+    "run": "node apps/cli/src/main.ts run",
+    "eval": "node ops/run-eval.mjs",
+    "usage": "node apps/cli/src/main.ts usage"
+  }
+}

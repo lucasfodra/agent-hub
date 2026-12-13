@@ -1,0 +1,85 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      # TS roda direto no Node (type stripping), então sintaxe não precisa de build.
+      # O mcp-hub é um script sem import/export e o --check o lê como CJS; por isso
+      # a lista explícita em vez de varrer todos os .ts.
+      - name: sintaxe
+        run: |
+          set -e
+          for f in $(git ls-files '*.mjs' '*.js'); do node --check "$f"; done
+          node --check apps/hubd/src/server.ts
+          node --check packages/core/src/auth.ts
+          node --check packages/core/src/limits.ts
+
+      - name: política de delegação (9 casos, sem cota)
+        run: node ops/test-limits.mjs
+
+      # nunca mais aceitar arquivo com BOM nem texto mojibake (já corrompeu 4 vezes)
+      - name: encoding (BOM e mojibake)
+        run: node ops/scan-encoding.mjs
+
+      # função nativa usada sem import só quebrava em runtime, dentro de uma run
+      - name: imports nativos
+        run: node ops/test-imports.mjs
+
+      # janela de cota zerada bloqueia a conta (e fim de run não limpa)
+      - name: regra de cota
+        run: node ops/test-quota.mjs
+
+      # modelos vêm do CLI da conta (fable, gemini 4, opus 5.5…), não de lista fixa
+      - name: catálogo de modelos
+        run: node ops/test-models.mjs
+
+  hub:
+    # sobe o hubd de verdade e roda as suítes que provam as defesas e o diagnóstico
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: sobe o hubd em segundo plano
+        run: |
+          set -e
+          HUB_PORT=4310 node apps/hubd/src/server.ts > hubd.log 2>&1 &
+          for i in $(seq 1 40); do
+            if curl -sf http://127.0.0.1:4310/api/health > /dev/null; then echo "hubd no ar"; exit 0; fi
+            sleep 0.5
+          done
+          echo "hubd não subiu:"; cat hubd.log; exit 1
+
+      - name: segurança (Host, Origin, traversal, limites, shell)
+        run: node ops/test-security.mjs
+
+      - name: diagnóstico (log, handlers, rotação, painel)
+        run: node ops/test-diagnostics.mjs
+
+      - name: papéis e maestro (roles/, recrutamento, teto)
+        run: node ops/test-roles.mjs
+
+      - name: time do projeto e capacidades medidas
+        run: node ops/test-team.mjs
+
+      - name: PTY opcional (com módulo falso, sem dependência nativa)
+        run: node ops/test-pty.mjs
+
+      - name: log do hubd se algo falhar
+        if: failure()
+        run: tail -n 80 hubd.log || true

@@ -1,0 +1,18 @@
+{
+  "cases": [
+    {
+      "id": "arquivo-criado",
+      "agent": "agy",
+      "kind": "implement",
+      "prompt": "Crie um arquivo chamado evidencia.md na raiz do projeto com o texto exatamente: hub ok",
+      "expect": { "filePath": "evidencia.md", "diffContains": "hub ok" }
+    },
+    {
+      "id": "resposta-exata",
+      "agent": "deepseek",
+      "kind": "bulk",
+      "prompt": "Responda apenas: PONG",
+      "expect": { "textContains": "PONG" }
+    }
+  ]
+}

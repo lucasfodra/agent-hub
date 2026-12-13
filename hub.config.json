@@ -1,0 +1,246 @@
+{
+  "schemaVersion": 1,
+  "pricing": {
+    "codex": {
+      "in": 1.25,
+      "out": 10
+    },
+    "agy": {
+      "in": 0.3,
+      "out": 2.5
+    }
+  },
+  "agents": [
+    {
+      "id": "claude-1",
+      "kind": "claude",
+      "label": "Claude Pro #1",
+      "tags": [
+        "plan",
+        "review"
+      ],
+      "models": [
+        "opus",
+        "sonnet",
+        "haiku"
+      ]
+    },
+    {
+      "id": "claude-2",
+      "kind": "claude",
+      "label": "Claude Pro #2",
+      "tags": [
+        "implement"
+      ],
+      "models": [
+        "opus",
+        "sonnet",
+        "haiku"
+      ]
+    },
+    {
+      "id": "codex",
+      "kind": "codex",
+      "label": "Codex (gpt-6-luna)",
+      "tags": [
+        "implement"
+      ],
+      "models": [
+        "gpt-6-luna"
+      ]
+    },
+    {
+      "id": "agy",
+      "kind": "antigravity",
+      "label": "Antigravity",
+      "bin": "tools/agy/agy.exe",
+      "model": "gemini-3.8-flash-medium",
+      "tags": [
+        "ui",
+        "review",
+        "bulk"
+      ],
+      "models": [
+        "gemini-4-argon-high",
+        "gemini-3.8-flash-high",
+        "gemini-3.8-flash-medium",
+        "claude-opus-5-5-high",
+        "claude-sonnet-5-5-medium",
+        "gpt-oss-120b-medium"
+      ]
+    },
+    {
+      "id": "deepseek",
+      "kind": "deepseek",
+      "label": "DeepSeek API",
+      "model": "deepseek-flash",
+      "tags": [
+        "bulk"
+      ],
+      "models": [
+        "deepseek-flash",
+        "deepseek-v4-pro"
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "match": [
+        "auto",
+        "plan"
+      ],
+      "prefer": [
+        "claude-1",
+        "claude-2",
+        "codex",
+        "agy"
+      ],
+      "skills": [
+        "plan",
+        "reasoning"
+      ],
+      "maxCost": "high",
+      "effort": "high",
+      "preferCost": "best"
+    },
+    {
+      "match": [
+        "implement"
+      ],
+      "prefer": [
+        "codex",
+        "claude-2",
+        "claude-1"
+      ],
+      "skills": [
+        "code"
+      ],
+      "maxCost": "high",
+      "effort": "high",
+      "preferCost": "best"
+    },
+    {
+      "match": [
+        "review"
+      ],
+      "prefer": [
+        "claude-1",
+        "claude-2",
+        "agy"
+      ],
+      "skills": [
+        "review",
+        "reasoning"
+      ],
+      "maxCost": "high",
+      "effort": "high",
+      "preferCost": "best"
+    },
+    {
+      "match": [
+        "ui"
+      ],
+      "prefer": [
+        "agy",
+        "claude-1"
+      ],
+      "skills": [
+        "ui",
+        "vision"
+      ],
+      "maxCost": "mid",
+      "preferCost": "best"
+    },
+    {
+      "match": [
+        "bulk"
+      ],
+      "prefer": [
+        "deepseek",
+        "agy"
+      ],
+      "skills": [
+        "cheap",
+        "bulk",
+        "long-context"
+      ],
+      "maxCost": "low",
+      "effort": "low",
+      "preferCost": "cheap"
+    }
+  ],
+  "project": {
+    "root": "sandbox/demo-project",
+    "worktreesDir": "state/worktrees",
+    "baseBranch": "main"
+  },
+  "delegation": {
+    "maxDepth": 3,
+    "maxRunsPerRoot": 12,
+    "maxFanoutPerRequest": 3,
+    "maxWallMinutesPerRoot": 60
+  },
+  "projects": [
+    {
+      "id": "demo",
+      "name": "demo-project",
+      "root": "sandbox/demo-project",
+      "baseBranch": "main"
+    },
+    {
+      "id": "hub",
+      "name": "hub-agentes",
+      "root": ".",
+      "baseBranch": "main",
+      "watch": {
+        "enabled": false,
+        "agentId": "deepseek",
+        "maxPerHour": 1
+      },
+      "orchestrator": {
+        "agentId": "claude-2",
+        "model": "opus",
+        "effort": "high"
+      },
+      "team": [
+        "claude-1",
+        "claude-2",
+        "deepseek"
+      ]
+    }
+  ],
+  "policy": {
+    "mode": "auto",
+    "sequence": [
+      {
+        "agent": "claude-1",
+        "model": "opus",
+        "effort": "medium"
+      },
+      {
+        "agent": "claude-2",
+        "model": "sonnet",
+        "effort": "max"
+      },
+      {
+        "agent": "agy",
+        "model": "gemini-3.8-flash-high"
+      },
+      {
+        "agent": "deepseek",
+        "model": "deepseek-v4-pro"
+      }
+    ]
+  },
+  "budget": {
+    "dailyUsd": 5
+  },
+  "remote": {
+    "readOnly": false
+  },
+  "watch": {
+    "enabled": false,
+    "intervalSec": 120,
+    "maxPerHour": 2
+  }
+}

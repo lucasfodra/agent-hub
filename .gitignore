@@ -1,0 +1,32 @@
+# artefatos de execução, não de código
+ops/tmp/
+ops/out/
+ops/vendor/
+.npm-cache/
+.edge-qa/
+
+# binário do Antigravity CLI (~197 MB) — reinstalável com `node ops/install-agy.mjs`
+tools/
+
+# sessões/perfis locais
+profiles/
+state/
+.env
+.env.*
+*.log
+
+# segredo do acesso remoto (fica em state/, mas por garantia)
+token.txt
+
+# config com dados da máquina (e-mails, perfis, caminhos) — sobrescreve o base
+hub.config.local.json
+
+# repositório de backup do estado (tem .git próprio — git não aninha repo)
+backup/
+
+# projeto de demonstração (tem .git próprio e é recriável)
+sandbox/
+
+# ruído de sistema
+Thumbs.db
+desktop.ini
